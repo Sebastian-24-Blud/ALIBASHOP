@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ALIBASHOP — ¡Bienvenido!</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    /* VARIABLES Y RESET BÁSICO */
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#ff6b6b; --accent-2:#ffd166; --muted:#a0aec0; --glass: rgba(255,255,255,0.04);
+      --success:#22c55e;
+      --welcome-bg: #071029;
+      --info-bg: #1e3a8a;
+      --border-color: rgba(255, 255, 255, 0.08); 
+      --glow-color: rgba(255, 107, 107, 0.3); 
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color-scheme: dark; 
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#071029 0%, #071933 60%);color:#e6eef8;min-height:100vh; overflow-x: hidden;}
+    .container{max-width:1100px;margin:28px auto;padding:20px}
+    
+    /* SCROLLBAR ESTILIZADO */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; border: 2px solid var(--bg); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-2); }
+
+    /* PANTALLA DE BIENVENIDA */
+    #bienvenida {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center;
+      background: var(--welcome-bg); z-index: 1000; padding: 20px;
+      animation: fadeIn 0.8s ease-out;
+    }
+    #bienvenida h2 { margin-bottom: 1.5rem; color: var(--accent-2); font-size: 2.2rem; text-shadow: 0 0 10px var(--glow-color); }
+    #bienvenida p { font-size: 1.1rem; max-width: 400px; margin-bottom: 1rem; color: var(--muted); }
+    #nombreInputWelcome { 
+      padding: 12px 15px; font-size: 1rem; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 1.5rem; 
+      background: rgba(0,0,0,0.3); color: #fff; width: 80%; max-width: 300px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    #nombreInputWelcome:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 8px var(--glow-color);
+      outline: none;
+    }
+    #continuarBtn { 
+      background: var(--success); color: #071127; padding: 12px 24px; border: none; border-radius: 8px; 
+      cursor: pointer; font-weight: 700; font-size: 1.1rem; transition: background 0.3s, transform 0.2s, box-shadow 0.3s; 
+    }
+    #continuarBtn:hover { 
+      background: #15803d; 
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(34,197,94,0.3);
+    }
+    
+    /* CONTENIDO PRINCIPAL DE LA TIENDA */
+    .store-content{ display: none; animation: fadeIn 0.8s ease-out; }
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px; margin-bottom: 20px;}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#071127; font-size: 1.5rem; box-shadow: 0 0 15px rgba(255,107,107,0.4);}
+    h1{margin:0;font-size:28px; text-shadow: 0 0 8px rgba(255,255,255,0.1);}
+    .welcome{
+        background:var(--glass);padding:12px;border-radius:12px;color:var(--muted);
+        display:flex;align-items:center;justify-content:space-between;gap:12px; border: 1px solid var(--border-color);
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    main{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:18px}
+    
+    /* Catalog */
+    .catalog{background:rgba(0,0,0,0.1);padding:16px;border-radius:12px; border: 1px solid var(--border-color); box-shadow: 0 2px 10px rgba(0,0,0,0.1);}
+    .catalog h2 { font-size: 1.8rem; color: #fff; margin-bottom: 5px; }
+    .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px; margin-top: 15px;}
+    .filters button{
+      background:var(--glass);border:1px solid var(--border-color);padding:8px 12px;border-radius:10px;
+      color:var(--muted);cursor:pointer; transition: background 0.3s, color 0.3s, transform 0.2s, box-shadow 0.3s;
+      font-weight: 600;
+    }
+    .filters button:hover { 
+      background: rgba(255,255,255,0.08); 
+      color: #fff; 
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(255,255,255,0.05);
+    }
+    .filters button.active {
+        background: var(--accent);
+        color: #071127;
+        border-color: var(--accent);
+        box-shadow: 0 0 10px var(--glow-color);
+    }
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
+    
+    /* Estilos de las tarjetas de producto */
+    .card{
+        background:rgba(0,0,0,0.15); 
+        padding:12px;
+        border-radius:12px;
+        border:1px solid var(--border-color);
+        overflow: hidden; 
+        transition: transform 0.2s, box-shadow 0.2s;
+        display: flex; flex-direction: column;
+    }
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    .card img{
+        width:100%;
+        height:140px;
+        object-fit:cover;
+        border-radius:8px;
+        background:#061021;
+        cursor: pointer; 
+        transition: transform 0.3s ease, box-shadow 0.3s; 
+    }
+    .card img:hover {
+        transform: scale(1.05); 
+        box-shadow: 0 0 15px rgba(255,255,255,0.1);
+    }
+
+    .card h3{margin:8px 0 4px;font-size:16px; color: #fff;}
+    .price{font-weight:800; color: var(--accent-2); font-size: 1.1em;}
+    .brand-meta{font-size:12px;color:var(--muted); margin-bottom: 5px;}
+    .stock{font-size:12px;margin-top:auto; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.05);}
+    .card button{
+      margin-top:12px;padding:10px;border-radius:8px;border:0;background:var(--accent);
+      color:#071127;font-weight:700;cursor:pointer; width: 100%;
+      transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+    }
+    .card button:hover {
+        background: #ff8e8e; 
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px var(--glow-color);
+    }
+    .card .agotado{background:#30363a;padding:10px;border-radius:8px;color:#f8d7da;font-weight:700;text-align:center; margin-top: 12px;}
+    
+    /* Right column (Aside) */
+    aside{
+        background:rgba(0,0,0,0.1);padding:16px;border-radius:12px;height:fit-content; 
+        border: 1px solid var(--border-color); box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    aside h3 { color: var(--accent); border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 15px; font-size: 1.8rem;}
+
+    .cart-list{max-height:420px;overflow-y:auto;overflow-x:hidden;margin-top:8px; padding-right: 5px;}
+    
+    /* ESTILOS DEL ÍTEM DEL CARRITO (Ajuste clave) */
+    .cart-item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,0.05); }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item img{ width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: #061021; flex-shrink: 0;} 
+    .cart-item .meta { flex-grow: 1; display: flex; flex-direction: column; }
+    .cart-item .meta > div { display: flex; justify-content: space-between; align-items: center; }
+    .cart-item .meta strong { color: #fff; font-size: 1.05em; }
+
+    .btn{
+        padding:10px 12px;border-radius:10px;border:0;background:var(--accent);color:#071127;
+        font-weight:700;cursor:pointer; width: 100%;
+        transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+    }
+    .btn:hover {
+        background: #ff8e8e;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px var(--glow-color);
+    }
+    .muted{color:var(--muted)}
+    
+    /* Sección de Promociones e Info */
+    .info-section{
+        background: var(--info-bg);
+        padding: 20px;
+        border-radius: 12px;
+        margin-top: 25px;
+        border: 1px solid rgba(255,255,255,0.08);
+        box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .info-section h3 { margin-top: 0; color: #a5f3fc; font-size: 1.6rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-bottom: 15px; }
+    .promo-list { list-style: none; padding: 0; margin: 0; }
+    .promo-list li { margin-bottom: 10px; font-size: 0.98rem; display: flex; align-items: flex-start; }
+    .promo-list li::before { content: '✨'; margin-right: 8px; font-size: 1.2em; line-height: 1; }
+    .promo-list strong { color: var(--accent-2); font-weight: 700; }
+    .sorteo-info {
+        background: rgba(0,0,0,0.25);
+        padding: 18px;
+        border-radius: 10px;
+        margin-top: 20px;
+        border: 1px dashed rgba(255,215,102,0.3);
+        box-shadow: 0 0 15px rgba(255,215,102,0.1);
+    }
+    .sorteo-info h4 { color: #86efac; margin-top: 0; font-size: 1.3rem; margin-bottom: 10px;}
+    .sorteo-info ul { list-style: none; padding: 0; margin: 0; }
+    .sorteo-info li { margin-bottom: 5px; display: flex; align-items: center; }
+    .sorteo-info li::before { content: '🎁'; margin-right: 8px; }
+    .sorteo-info p { font-size: 0.95rem; color: var(--muted); margin-top: 15px;}
+
+    /* Estilo del box de sorteo en el carrito */
+    .sorteo{padding:12px; border-radius:10px; margin-top: 15px; font-size: 0.95rem; text-align: center; font-weight: 600;}
+    
+    /* ** Instrucción de Compra ** */
+    .checkout-instruction {
+        background: rgba(255, 215, 102, 0.1); 
+        border: 1px solid var(--accent-2);
+        color: var(--accent-2);
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        margin-top: 20px;
+        text-align: center;
+        font-weight: 600;
+    }
+    
+
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+    .small{
+        font-size:13px;padding:6px 8px;border-radius:8px;
+        background:var(--glass); border:1px solid var(--border-color); color:var(--muted);
+        cursor:pointer; transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+    }
+    .small:hover {
+        background: rgba(255,255,255,0.08);
+        transform: translateY(-1px);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .phone-input {
+        flex:1;padding:10px 12px;border-radius:8px;border:1px solid var(--border-color);
+        background:rgba(0,0,0,0.3);color:inherit;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .phone-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 8px var(--glow-color);
+        outline: none;
+    }
+
+    .csv-link{
+        background:var(--glass);border:1px solid var(--border-color);padding:10px 12px;border-radius:10px;color:var(--muted); 
+        flex-grow: 1; text-align: center; cursor: pointer; font-weight: 600;
+        transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+    }
+    .csv-link:hover {
+        background: rgba(255,255,255,0.08);
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .total{font-size:24px;font-weight:800;margin-top:20px; text-align: right; color: var(--accent-2); text-shadow: 0 0 10px rgba(255,215,102,0.3);}
+
+    footer{margin-top:30px;color:var(--muted);font-size:13px;text-align:center; padding-top: 20px; border-top: 1px solid var(--border-color);}
+
+    /* Modal de Imagen */
+    .image-modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.9); justify-content: center; align-items: center; backdrop-filter: blur(8px); animation: fadeIn 0.3s ease-out;}
+    .image-modal-content { margin: auto; display: block; max-width: 90%; max-height: 90%; object-fit: contain; border-radius: 12px; animation: zoomIn 0.3s ease-out; box-shadow: 0 0 30px rgba(255,255,255,0.2); }
+    .close-modal { position: absolute; top: 20px; right: 35px; color: #fff; font-size: 40px; font-weight: bold; transition: 0.3s; cursor: pointer; text-shadow: 0 0 10px rgba(0,0,0,0.5); }
+    .close-modal:hover, .close-modal:focus { color: var(--accent); text-decoration: none; cursor: pointer; transform: scale(1.1); }
+
+    /* Keyframe Animations */
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes zoomIn { 
+        from { transform: scale(0.9); opacity: 0; } 
+        to { transform: scale(1); opacity: 1; } 
+    }
+
+    @media (max-width:880px){
+      main{grid-template-columns:1fr}
+      aside{order:2; margin-top: 30px;}
+      .promo-badge { display: none; } 
+      .catalog > div:first-child { flex-direction: column; align-items: flex-start; }
+      .catalog > div:first-child > div:last-child { margin-top: 15px; width: 100%; display: flex; gap: 8px;}
+      .catalog > div:first-child > div:last-child button { flex-grow: 1; }
+    }
+  </style>
+</head>
+<body>
+    
+  <div id="bienvenida">
+    <h2>¡Bienvenido a ALIBASHOP!</h2>
+    <p>
+      Cada compra nos ayuda a ahorrar para nuestras vacaciones ✈️. 
+      ¡Por eso vendemos súper barato para que tú también ganes!
+    </p>
+    <p>Por favor, ingresa tu nombre para una experiencia personalizada:</p>
+    <input type="text" id="nombreInputWelcome" placeholder="Tu nombre..." />
+    <button id="continuarBtn">Continuar a la tienda</button>
+  </div>
+
+  <div class="container store-content" id="storeContent">
+    <header>
+      <div class="brand">
+        <div class="logo"><span class="material-icons" style="font-size: 36px;">shopping_bag</span></div>
+        <div>
+          <h1>ALIBASHOP</h1>
+          <div class="muted">Tienda demo — inventario y promociones incluidas</div>
+        </div>
+      </div>
+      <div class="promo-badge">SORTEOS · PROMOS · ENVÍO WA</div>
+    </header>
+
+    <div class="welcome" role="region" aria-label="Saludo">
+      <div>¡Hola, <strong id="displayName">Cliente</strong>! ¡Qué bueno verte por aquí!</div>
+      <div class="muted">Items en carrito: <span id="cartCount">0</span></div>
+    </div>
+
+    <main>
+      <section class="catalog">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div>
+            <h2>Catálogo</h2>
+            <div class="muted">Selecciona productos y aplica promociones automáticamente</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="small" id="exportCsv">Exportar inventario (CSV)</button>
+            <button class="small" id="reloadInventory">Resetear a stock original (Recargar)</button>
+          </div>
+        </div>
+
+        <div class="filters" id="filterButtons">
+          <button onclick="renderCatalog()" class="active">Todos</button>
+          <button onclick="renderCatalog('Natura')">Natura</button>
+          <button onclick="renderCatalog('Avon')">Avon</button>
+          <button onclick="renderCatalog('General')">Otros</button>
+        </div>
+
+        <div id="catalogGrid" class="grid"></div>
+        
+        <div class="info-section">
+            <h3>🎁 Promociones y Sorteo</h3>
+            <p class="muted" style="font-size: 0.9em; margin-top: -8px;">Aprovecha estos descuentos automáticos en tu carrito.</p>
+            
+            <ul class="promo-list">
+                <li><span>2 x Desodorante Avon (Cualquier fragancia):</span> ¡Llévalos por solo <strong>$6.000</strong>!</li>
+                <li><span>Combo Labial (2 Tonos):</span> 2 x Labial Matte Avon por <strong>$6.990</strong>.</li>
+                <li><span>Pack Hidratación:</span> Máscara de Alargamiento + Sérum Hidratante para Labios por <strong>$15.590</strong>.</li>
+                <li><span>Pack Masaje (3):</span> Crema Antiestrés + Fluido de Masaje + Jabón Masajeador por <strong>$20.990</strong>.</li>
+                <li><span>Pack Todo Día:</span> Crema Todo Día + Jabón Todo Día por <strong>$15.990</strong>.</li>
+            </ul>
+
+            <div class="sorteo-info">
+                <h4>🎉 Sorteo: ¡Gana un Pack de Productos!</h4>
+                <p>Tu participación es automática y depende de la cantidad total de productos en tu carrito.</p>
+                <ul>
+                    <li>Llevando 2 productos: Ganas 1 número de rifa.</li>
+                    <li>Llevando 3 productos: Ganas 2 números de rifa.</li>
+                    <li>Llevando 4 productos: Ganas 3 números de rifa.</li>
+                    <li>(Fórmula: N productos = N-1 números)</li>
+                </ul>
+                <p style="margin: 0;">¡Revisa tu estado en el carrito (columna derecha)!</p>
+            </div>
+        </div>
+
+      </section>
+
+      <aside>
+        <h3>Tu Pedido (<span id="cartCountAside">0</span> items)</h3>
+        <div class="muted" style="font-size: 0.9em;">Revisa tu pedido. Las promos se aplican en el total.</div>
+        <div id="cartList" class="cart-list"></div>
+
+        <div class="sorteo" id="sorteoBox">Aún no participas — agrega 2 productos para comenzar.</div>
+
+        <div class="checkout-instruction">
+            👉 1. Asegúrate de tener el WhatsApp del cliente en el campo de abajo.
+        </div>
+
+        <div class="controls" style="margin-top: 10px;">
+            <input type="tel" id="phoneInput" value="56991257747" placeholder="WhatsApp (ej: 569XXXXXXXX)" class="phone-input" />
+        </div>
+
+        <button class="btn" id="finishSaleBtn" style="margin-top: 8px; background: var(--success); color: #071127; font-size: 1.15rem; padding: 12px 0;">
+            2. Enviar Pedido (y actualizas stock manual)
+        </button>
+        
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="csv-link" id="clearCart" style="width: auto;">Vaciar carrito</button>
+            <button class="csv-link" id="downloadCartCsv">Exportar pedido (CSV)</button>
+        </div>
+
+        <div class="total" id="totalBox">Total: $0</div>
+
+        <div style="margin-top:10px;font-size:13px;color:var(--muted); text-align: right;">Nota: para actualizar el stock visible online, debes editar este archivo y subirlo a GitHub.</div>
+      </aside>
+    </main>
+
+    <footer>
+      ALIBASHOP — demo funcional. Desarrollado con 💖.
+    </footer>
+  </div>
+
+  <div id="imageModal" class="image-modal">
+    <span class="close-modal">&times;</span>
+    <img class="image-modal-content" id="img01">
+  </div>
+  
+  <script>
+    /**************************************************************
+     * PASO 1: TU INVENTARIO CON DATOS REALES Y VARIANTES
+     *
+     * ESTA ES LA LISTA QUE DEBES EDITAR MANUALMENTE DESPUÉS DE CADA VENTA
+     **************************************************************/
+    const INITIAL_INVENTORY = [
+      {id:1, nombre:'Kaiak Océano 100ml', stockActual:1, precioUnitario:23990, imagenPlaceholder:'img/kayak_oceano.jpeg', marca:'Natura'},
+      {id:2, nombre:'Humor Masculino', stockActual:1, precioUnitario:18990, imagenPlaceholder:'img/humor_masculino.jpeg', marca:'Natura'},
+      {id:4, nombre:'Máscara de Alargamiento', stockActual:1, precioUnitario:9599, imagenPlaceholder:'img/mascara_alargamiento.jpeg', marca:'General'},
+      {id:5, nombre:'Sérum Hidratante para Labios', stockActual:1, precioUnitario:6990, imagenPlaceholder:'img/serum_hidratante.jpeg', marca:'General'},
+      {id:6, nombre:'Bálsamo Labial Cacao', stockActual:5, precioUnitario:1990, imagenPlaceholder:'img/balsamo_cacao.jpeg', marca:'General'},
+      {id:8, nombre:'Crema Antiestrés', stockActual:1, precioUnitario:9990, imagenPlaceholder:'img/crema_antiestres.jpeg', marca:'General'},
+      {id:9, nombre:'Fluido de Masaje', stockActual:1, precioUnitario:6990, imagenPlaceholder:'img/fluidos_masajes.jpeg', marca:'General'},
+      {id:10, nombre:'Jabón Masajeador', stockActual:1, precioUnitario:5990, imagenPlaceholder:'img/jabon_masajeante.jpeg', marca:'General'},
+      {id:11, nombre:'Crema Todo Día', stockActual:1, precioUnitario:9990, imagenPlaceholder:'img/crema_tododia.jpeg', marca:'General'},
+      {id:12, nombre:'Jabón Todo Día', stockActual:1, precioUnitario:7990, imagenPlaceholder:'img/jabones_tododia.jpeg', marca:'General'},
+      {id:13, nombre:'Crema Avon Sandía', stockActual:3, precioUnitario:5590, imagenPlaceholder:'img/crema_sandia.jpeg', marca:'Avon'},
+      {id:14, nombre:'Crema Facial Avon', stockActual:1, precioUnitario:12590, imagenPlaceholder:'img/crema_cara.jpeg', marca:'Avon'},
+      {id:15, nombre:'Agua Micelar Avon', stockActual:1, precioUnitario:4990, imagenPlaceholder:'img/agua_micelar.jpeg', marca:'Avon'},
+      {id:7, nombre:'Labial Matte Avon Roxo Orquidea', stockActual:3, precioUnitario:4990, imagenPlaceholder:'img/labial1.jpeg', marca:'Avon'},
+      {id:20, nombre:'Labial Matte Avon Rosa Chic', stockActual:3, precioUnitario:4990, imagenPlaceholder:'img/labial2.jpeg', marca:'Avon'},
+      {id:21, nombre:'Labial Matte Avon Nude terracota', stockActual:3, precioUnitario:4990, imagenPlaceholder:'img/labial3.jpeg', marca:'Avon'},
+      {id:3, nombre:'Desodorante Avon Far Away', stockActual:2, precioUnitario:3590, imagenPlaceholder:'img/desodorante_corporal.jpeg', marca:'Avon'},
+      {id:16, nombre:'Desodorante Avon Imari', stockActual:2, precioUnitario:3590, imagenPlaceholder:'img/desodorante_corporal2.jpeg', marca:'Avon'},
+      {id:17, nombre:'Desodorante Avon Passion Gitana', stockActual:2, precioUnitario:3590, imagenPlaceholder:'img/desodorante_corporal3.jpeg', marca:'Avon'},
+      {id:18, nombre:'Desodorante Avon Timeless', stockActual:2, precioUnitario:3590, imagenPlaceholder:'img/desodorante_corporal4.jpeg', marca:'Avon'},
+      {id:19, nombre:'Desodorante Avon Sweet Honesty', stockActual:2, precioUnitario:3590, imagenPlaceholder:'img/desodorante_corpiño.jpeg', marca:'Avon'},
+    ];
+    
+    // Inventario que se modificará SOLO DURANTE LA SESIÓN ACTUAL (hasta que se recargue la página)
+    let INVENTORY = JSON.parse(JSON.stringify(INITIAL_INVENTORY)); 
+
+    // Función para "resetear" el inventario (simplemente recarga la página para obtener el último stock del archivo)
+    function resetInventory(){
+        // Recargamos la página para obtener el último stock del archivo index.html
+        window.location.reload(); 
+    }
+
+
+    // Estado del carrito y variable de nombre
+    let cart = {};
+    let userName = 'Cliente';
+
+    // Helpers
+    const $ = (id)=>document.getElementById(id);
+
+    function formatCLP(n){
+      const num = Number(n) || 0;
+      return '$' + String(num).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    // Modal elements
+    const imageModal = $('imageModal');
+    const modalImg = $('img01');
+    const closeModalBtn = document.getElementsByClassName('close-modal')[0];
+
+    // Function to open the modal
+    function openImageModal(imgSrc) {
+        imageModal.style.display = 'flex'; 
+        modalImg.src = imgSrc;
+    }
+
+    // Function to close the modal
+    function closeImageModal() {
+        imageModal.style.display = 'none';
+    }
+
+    // Event listener for closing modal
+    closeModalBtn.onclick = closeImageModal;
+    imageModal.onclick = (e) => { 
+        if (e.target === imageModal) {
+            closeImageModal();
+        }
+    };
+
+
+    function renderCatalog(filter) {
+      const grid = $('catalogGrid'); grid.innerHTML='';
+
+      // Actualizar botones de filtro
+      const filterButtons = document.querySelectorAll('#filterButtons button');
+      filterButtons.forEach(button => {
+        if ((!filter && button.textContent === 'Todos') || (filter && button.textContent === filter)) {
+          button.classList.add('active');
+        } else {
+          button.classList.remove('active');
+        }
+      });
+
+      const list = INVENTORY.filter(p=>!filter || p.marca===filter || (filter === 'General' && p.marca === '[Marca]'));
+      
+      list.forEach(prod=>{
+        const div = document.createElement('div'); div.className='card';
+        const agotado = prod.stockActual===0;
+        div.innerHTML = `
+          <img src="${prod.imagenPlaceholder}" alt="Foto de ${prod.nombre}" onclick="openImageModal('${prod.imagenPlaceholder}')" />
+          <h3>${prod.nombre}</h3>
+          <div class="brand-meta">${prod.marca} · <span class="price">${formatCLP(prod.precioUnitario)}</span></div>
+          <div class="stock">Stock: <strong>${prod.stockActual}</strong></div>
+          ${agotado? '<div class="agotado">AGOTADO</div>' : `<button data-id="${prod.id}" onclick="addToCart(${prod.id})">Agregar al Carrito</button>`}
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function addToCart(id){
+      const p = INVENTORY.find(x=>x.id===id);
+      if(!p) return;
+      const current = cart[id]||0;
+      if(current+1 > p.stockActual){
+        alert('No puedes agregar más unidades que el stock actual.');
+        return;
+      }
+      cart[id] = current+1;
+      updateCartUI();
+    }
+
+    function removeFromCart(id){
+      if(!cart[id]) return;
+      delete cart[id];
+      updateCartUI();
+    }
+
+    function changeQty(id, delta){
+      const p = INVENTORY.find(x=>x.id===id);
+      const current = cart[id]||0;
+      const next = current + delta;
+      if(next<1) { removeFromCart(id); return; }
+      if(next>p.stockActual){ alert('No puedes tener más que el stock disponible.'); return; }
+      cart[id]=next; updateCartUI();
+    }
+
+    // PROMOCIONES
+    function applyPromotions(cartMap){
+      const q = {};
+      Object.keys(cartMap).forEach(k=> q[k]=cartMap[k]);
+      let promoTotal=0; const applied=[];
+      const idByName = name => INITIAL_INVENTORY.find(p=>p.nombre===name)?.id;
+
+      // Ids de Desodorantes y Labiales para agrupar ofertas
+      const DESODORANTE_IDS = [3, 16, 17, 18, 19];
+      const LABIAL_IDS = [7, 20, 21];
+      
+      let totalDesodorantes = 0;
+      DESODORANTE_IDS.forEach(id => totalDesodorantes += (q[id] || 0));
+
+      let totalLabiales = 0;
+      LABIAL_IDS.forEach(id => totalLabiales += (q[id] || 0));
+
+      // 1) 2 x Desodorante Avon (Cualquier fragancia) = 6000
+      (function(){
+        const pairs = Math.floor(totalDesodorantes / 2);
+        if(pairs > 0){
+            promoTotal += pairs * 6000; 
+            applied.push(`${pairs} × Oferta: 2 Desodorante Avon (Cualquier Fragancia) = $6.000`);
+            let itemsToDiscount = pairs * 2;
+            
+            DESODORANTE_IDS.forEach(id => {
+                if(itemsToDiscount > 0 && q[id] > 0){
+                    const discounted = Math.min(q[id], itemsToDiscount);
+                    q[id] -= discounted;
+                    itemsToDiscount -= discounted;
+                }
+            });
+        }
+      })();
+
+      // 2) 2 x Labial Matte Avon (Cualquier tono) = 6990
+      (function(){
+        const pairs = Math.floor(totalLabiales / 2);
+        if(pairs > 0){
+            promoTotal += pairs * 6990; 
+            applied.push(`${pairs} × Oferta: 2 Labiales Matte Avon (Cualquier Tono) = $6.990`);
+            let itemsToDiscount = pairs * 2;
+            
+            LABIAL_IDS.forEach(id => {
+                if(itemsToDiscount > 0 && q[id] > 0){
+                    const discounted = Math.min(q[id], itemsToDiscount);
+                    q[id] -= discounted;
+                    itemsToDiscount -= discounted;
+                }
+            });
+        }
+      })();
+
+
+      // --- Promociones que afectan a productos únicos ---
+
+      // 3) Máscara + Sérum = 15590
+      (function(){
+        const idM = idByName('Máscara de Alargamiento');
+        const idS = idByName('Sérum Hidratante para Labios');
+        if(idM && idS){
+          const combos = Math.min(q[idM]||0, q[idS]||0);
+          if(combos>0){ promoTotal += combos*15590; applied.push(`${combos} × Combo: Máscara + Sérum = $15.590`); q[idM]-=combos; q[idS]-=combos; }
+        }
+      })();
+
+      // 4) Masaje triple = 20990
+      (function(){
+        const a = idByName('Crema Antiestrés'); const b = idByName('Fluido de Masaje'); const c = idByName('Jabón Masajeador');
+        if(a && b && c){
+          const combos = Math.min(q[a]||0, q[b]||0, q[c]||0);
+          if(combos>0){ promoTotal += combos*20990; applied.push(`${combos} × Combo Masaje (3) = $20.990`); q[a]-=combos; q[b]-=combos; q[c]-=combos; }
+        }
+      })();
+
+      // 5) Todo Día: Crema Todo Día + Jabón Todo Día = 15990
+      (function(){
+        const a = idByName('Crema Todo Día'); const b = idByName('Jabón Todo Día');
+        if(a && b){ const combos = Math.min(q[a]||0, q[b]||0); if(combos>0){ promoTotal += combos*15990; applied.push(`${combos} × Combo Todo Día = $15.990`); q[a]-=combos; q[b]-=combos; }}
+      })();
+      
+      // --- Cálculo del Remanente (Productos sin promoción o sobrantes) ---
+      let remainderTotal=0; 
+      Object.keys(q).forEach(k=>{ 
+          const qty=q[k]; 
+          if(qty>0){ 
+              const prod = INITIAL_INVENTORY.find(p=>p.id===Number(k)); 
+              if(prod) remainderTotal += qty * prod.precioUnitario; 
+          }
+      });
+
+      return {promoTotal, remainderTotal, applied};
+    }
+
+    function calculateTotals(){
+      const cartMap = {};
+      Object.keys(cart).forEach(k=>cartMap[k]=cart[k]);
+      const {promoTotal, remainderTotal, applied} = applyPromotions(cartMap);
+      const subtotal = (promoTotal || 0) + (remainderTotal || 0);
+      return {subtotal, applied};
+    }
+
+    // Lógica para calcular números de rifa
+    function calculateRaffleTickets(totalItems) {
+        if (totalItems >= 2) {
+            return totalItems - 1;
+        }
+        return 0;
+    }
+
+    function updateCartUI(){
+      const list = $('cartList'); list.innerHTML='';
+      let totalItems=0;
+      Object.keys(cart).forEach(k=> totalItems+=cart[k]);
+      $('cartCount').innerText = totalItems;
+      $('cartCountAside').innerText = totalItems; 
+      $('displayName').innerText = userName;
+
+      const tickets = calculateRaffleTickets(totalItems);
+
+      // Lógica de Sorteo actualizada
+      if(tickets > 0){ 
+          $('sorteoBox').innerHTML = `🏆 ¡<strong>YA PARTICIPAS</strong>! Tienes <strong>${tickets}</strong> número${tickets > 1 ? 's' : ''} de rifa gratis.`; 
+          $('sorteoBox').style.borderColor='rgba(34,197,94,0.6)'; 
+          $('sorteoBox').style.background='linear-gradient(90deg, rgba(34,197,94,0.06), rgba(255,255,255,0.01))'; 
+          $('sorteoBox').style.color='#86efac'; 
+      }
+      else{ 
+          $('sorteoBox').innerHTML = 'Aún no participas — agrega 2 productos para comenzar.'; 
+          $('sorteoBox').style.borderColor='rgba(255,215,102,0.14)'; 
+          $('sorteoBox').style.background='linear-gradient(90deg, rgba(255,215,102,0.06), rgba(255,215,102,0.01))'; 
+          $('sorteoBox').style.color='var(--accent-2)'; 
+      }
+
+      if(Object.keys(cart).length===0){ list.innerHTML='<div class="muted" style="text-align: center; margin-top: 20px;">Tu carrito está vacío. ¡Agrega algo de la lista!</div>'; }
+
+      // Renderizar items del carrito
+      Object.keys(cart).forEach(id=>{
+        const prod = INVENTORY.find(p=>p.id===Number(id));
+        if(!prod) return; 
+        const div = document.createElement('div'); div.className='cart-item';
+        div.innerHTML = `
+          <img src="${prod.imagenPlaceholder}" alt="${prod.nombre}" />
+          <div class="meta">
+            <div>
+              <strong>${prod.nombre}</strong>
+              <div class="muted price" style="font-size: 0.9em;">${formatCLP(prod.precioUnitario)}</div>
+            </div>
+            <div style="margin-top:6px;">
+              <div class="qty-control" style="display:flex;align-items:center;gap:4px;">
+                <button class="small" onclick="changeQty(${prod.id},-1)">-</button>
+                <div class="muted" style="min-width:18px;text-align:center; font-weight: 700;">${cart[id]}</div>
+                <button class="small" onclick="changeQty(${prod.id},1)">+</button>
+                <div class="muted" style="margin-left:8px;font-size:12px">Stock: ${prod.stockActual}</div>
+              </div>
+              <div><button class="small" onclick="removeFromCart(${prod.id})" style="background: var(--accent); color: #071127; border: none; padding: 6px 10px;">Eliminar</button></div>
+            </div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+
+      const {subtotal, applied} = calculateTotals();
+      $('totalBox').innerText = `Total: ${formatCLP(subtotal)}`;
+
+      const old = document.getElementById('appliedPromos'); if(old) old.remove();
+      if(applied && applied.length>0){
+        const el = document.createElement('div'); el.id='appliedPromos'; el.style.marginTop='15px'; el.style.paddingTop='10px'; el.style.borderTop='1px solid var(--border-color)'; el.className='muted'; el.innerHTML = '<strong style="color: #a5f3fc;">Promos aplicadas:</strong><ul style="padding-left: 20px; margin-top: 5px; font-size: 0.9em;">' + applied.map(x=>`<li>${x}</li>`).join('') + '</ul>';
+        $('cartList').appendChild(el);
+      }
+    }
+
+    // Función que simula el descuento de stock, pero solo de forma visual y temporal
+    function markAsSoldInstant(){
+      if(Object.keys(cart).length===0){ alert('Error: Carrito vacío al intentar generar el pedido.'); return false; }
+      
+      // 1. Verificar stock
+      for(const k of Object.keys(cart)){
+        const p = INVENTORY.find(x=>x.id===Number(k));
+        // Aquí no se revisa el stock del archivo, sino el stock temporal en la memoria
+        if(cart[k] > p.stockActual){ alert(`ERROR: Stock insuficiente para ${p.nombre}. Por favor, reduce la cantidad o vacía el carrito. No se enviará el pedido.`); return false; }
+      }
+      
+      // 2. Descontar stock (SOLO TEMPORALMENTE EN LA MEMORIA DEL NAVEGADOR)
+      Object.keys(cart).forEach(k=>{
+        const p = INVENTORY.find(x=>x.id===Number(k));
+        p.stockActual -= cart[k];
+        if(p.stockActual<0) p.stockActual=0; 
+      });
+      
+      // 3. Mostrar confirmación de stock y resetear
+      const {subtotal} = calculateTotals();
+      
+      cart={}; 
+      updateCartUI(); 
+      renderCatalog();
+      return true;
+    }
+
+    // FUNCIÓN FINAL QUE ENVÍA EL MENSAJE DE WHATSAPP
+    function finishSaleProcessInstant(){
+        const WA_NUMBER = '56991257747';
+        const phoneInputVal = $('phoneInput').value.trim().replace(/[^0-9]/g, '');
+        const phone = phoneInputVal || WA_NUMBER;
+        
+        if(Object.keys(cart).length===0){ 
+            alert('Carrito vacío. Agrega productos antes de generar el mensaje.'); 
+            return; 
+        }
+
+        // 1. Generar Mensaje de WhatsApp
+        let lines = [
+            `*¡NUEVO PEDIDO RECIBIDO ALIBASHOP!* 🛍️`,
+            `Hola ${userName}, hemos recibido tu pedido.`,
+            `*IMPORTANTE: ¡Te daremos unos días para pagar!* En breve te contactaremos para coordinar el pago.`,
+            ``,
+            `_Resumen del Pedido: (Precio Unitario)_`,
+        ];
+        
+        // Usamos una copia del carrito para el WA, ya que markAsSoldInstant lo vaciará.
+        const cartForWA = JSON.parse(JSON.stringify(cart));
+
+        Object.keys(cartForWA).forEach(k=>{
+            const p = INVENTORY.find(x=>x.id===Number(k));
+            lines.push(`➡️ ${cartForWA[k]} x ${p.nombre} (${formatCLP(p.precioUnitario)})`);
+        });
+        
+        const {subtotal, applied} = calculateTotals();
+        
+        if(applied.length > 0) {
+            lines.push(``, `*Promociones Aplicadas:*`);
+            applied.forEach(p => lines.push(`* ${p}`));
+        }
+        
+        lines.push(``, `*TOTAL FINAL: ${formatCLP(subtotal)}*`);
+        
+        const totalItems = Object.keys(cartForWA).reduce((sum, k) => sum + cartForWA[k], 0);
+        const tickets = calculateRaffleTickets(totalItems);
+
+        if(tickets > 0) {
+            lines.push(`🎉 ¡Ganaste *${tickets}* número${tickets > 1 ? 's' : ''} de rifa gratis para el sorteo!`);
+        }
+        
+        lines.push(``, `---`);
+        
+        const txt = encodeURIComponent(lines.join('\n'));
+        const wa = `https://wa.me/${phone}?text=${txt}`;
+        
+        // 2. Abrir WhatsApp (NO BLOQUEANTE)
+        window.open(wa,'_blank');
+
+        // 3. Descontar stock y limpiar carrito (SOLO VISUALMENTE)
+        if(markAsSoldInstant()) {
+            // Informar al usuario VENDEDOR que DEBE ACTUALIZAR EL CÓDIGO
+            alert(`✅ ¡PEDIDO ENVIADO POR WHATSAPP!\n\nEl stock de estos productos fue descontado *solo visualmente* en tu navegador.\n\n👉 AHORA DEBES EDITAR MANUALMENTE EL ARCHIVO index.html Y SUBIRLO A GITHUB para que el stock se actualice para todos.`);
+        }
+    }
+
+
+    function exportInventoryCSV(){
+      const headers = ['id','nombre','precioUnitario','stockActual','imagenPlaceholder','marca'];
+      const rows = INITIAL_INVENTORY.map(p=> [p.id,`"${p.nombre.replace(/"/g,'""')}",`,p.precioUnitario,p.stockActual,`"${p.imagenPlaceholder.replace(/"/g,'""')}",`,`"${p.marca.replace(/"/g,'""')}"`].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='inventario_alibashop_actual.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCartCSV(){
+      const headers = ['id','nombre','cantidad','precioUnitario','subTotal'];
+      const rows = Object.keys(cart).map(k=>{
+        const p=INVENTORY.find(x=>x.id===Number(k)); const qty=cart[k]; const sub=qty*p.precioUnitario; return [p.id,`"${p.nombre.replace(/"/g,'""')}",`,qty,p.precioUnitario,sub].join(',');
+      });
+      const {subtotal} = calculateTotals();
+      const csv = [headers.join(','), ...rows, ['Total', subtotal].join(',')].join('\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='pedido_alibashop.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+
+    // Lógica de Inicio
+    document.getElementById("continuarBtn").addEventListener("click", ()=>{
+        const inputElement = document.getElementById("nombreInputWelcome");
+        const nombre = inputElement.value.trim() || "Cliente";
+        
+        userName = nombre;
+        
+        document.getElementById("bienvenida").style.display = "none";
+        document.getElementById("storeContent").style.display = "block";
+
+        renderCatalog(); 
+        updateCartUI();
+    });
+
+    // Enlaces de botones
+    document.getElementById('exportCsv').addEventListener('click', exportInventoryCSV);
+    document.getElementById('downloadCartCsv').addEventListener('click', exportCartCSV);
+    
+    // CAMBIAR EL EVENTO AL NUEVO BOTÓN ÚNICO
+    document.getElementById('finishSaleBtn').addEventListener('click', finishSaleProcessInstant); 
+    
+    document.getElementById('clearCart').addEventListener('click', ()=>{ cart={}; updateCartUI(); renderCatalog(); });
+    // Al resetear, solo recargamos la página para obtener la última versión del código de GitHub.
+    document.getElementById('reloadInventory').addEventListener('click', resetInventory); 
+  </script>
+</body>
+</html>
